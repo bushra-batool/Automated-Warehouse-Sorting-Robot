@@ -1,0 +1,56 @@
+{
+  "system_name": "Automated Warehouse Sorting Robot",
+  "peas": {
+    "performance_measures": [
+      "sorting_throughput_packages_per_hour",
+      "sorting_accuracy_percentage",
+      "safety_collision_rate_per_10k_moves",
+      "energy_efficiency_watt_hours_per_package",
+      "average_delivery_latency_seconds"
+    ],
+    "environment": "Structured warehouse floor with a grid layout, dynamic obstacles (human pickers, other sorting robots), charging docks, item shelves, and target category sorting bins.",
+    "actuators": [
+      "differential_drive_motors",
+      "hydraulic_shelf_lifter",
+      "tilting_conveyor_sorter",
+      "led_status_indicators",
+      "audible_safety_alarm"
+    ],
+    "sensors": [
+      "high_resolution_navigation_rgb_camera",
+      "barcode_and_qr_code_scanner",
+      "360_degree_lidar_proximity_array",
+      "wheel_odometry_encoders",
+      "6_axis_imu_accelerometer_gyro",
+      "rfid_floor_marker_reader",
+      "battery_management_system_sensors"
+    ]
+  },
+  "environment_classification": {
+    "observability": {
+      "choice": "Partially Observable",
+      "justification": "The robot's physical sensors (LiDAR, cameras) have a limited line-of-sight and range, meaning it cannot detect obstacles behind solid metal shelves or access other robots' internal battery and status logs directly without network queries."
+    },
+    "agents": {
+      "choice": "Multi-agent",
+      "justification": "The warehouse floor operates multiple autonomous mobile robots (AMRs) that share paths and must coordinate at intersections, alongside human workers who move independently."
+    },
+    "determinism": {
+      "choice": "Stochastic",
+      "justification": "Robot wheel slippage, variable payload weights, human movement patterns, and wireless communication latencies introduce non-deterministic elements into the agent's action outcomes."
+    },
+    "episodicity": {
+      "choice": "Sequential",
+      "justification": "Each path choice, battery discharge action, or sorting speed decision directly affects the robot's future states, including battery life, travel times, grid congestion, and future path viability."
+    },
+    "dynamics": {
+      "choice": "Dynamic",
+      "justification": "The environment changes continuously while the robot is calculating its trajectory—other robots are moving, new packages are spawned, and human workers cross aisles."
+    },
+    "continuity": {
+      "choice": "Continuous",
+      "justification": "The physical variables of the environment, such as the robot's speed, steering angle, acceleration, coordinates, and LiDAR distance ranges, are continuous rather than discrete."
+    }
+  },
+  "utility_function": "U(action) = 0.5 * Throughput(action) - 0.4 * SafetyRisk(action) - 0.1 * EnergyCost(action)"
+}

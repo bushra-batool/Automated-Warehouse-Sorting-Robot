@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A.R.E.S. - Autonomous Robotic Execution & Sorting Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Dashboard Header -->
+  <header class="dashboard-header">
+    <div class="header-logo">
+      <div class="logo-icon"></div>
+      <div class="logo-text">
+        <h1>A.R.E.S.</h1>
+        <p>Autonomous Robotic Execution & Sorting System</p>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-bubble">
+        <span class="bubble-label">System State</span>
+        <span class="bubble-value text-green" id="sys-state">NOMINAL</span>
+      </div>
+      <div class="stat-bubble">
+        <span class="bubble-label">Active AMRs</span>
+        <span class="bubble-value" id="active-amrs-count">3</span>
+      </div>
+      <div class="stat-bubble">
+        <span class="bubble-label">Throughput</span>
+        <span class="bubble-value" id="global-throughput">0 pkg/h</span>
+      </div>
+      <div class="stat-bubble">
+        <span class="bubble-label">Accuracy</span>
+        <span class="bubble-value text-blue" id="global-accuracy">100.0%</span>
+      </div>
+      <div class="stat-bubble">
+        <span class="bubble-label">Uptime</span>
+        <span class="bubble-value" id="sys-uptime">00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Layout -->
+  <main class="dashboard-grid">
+
+    <!-- LEFT PANEL: Command & Control -->
+    <section class="panel panel-left">
+      <div class="panel-header">
+        <h2>Command & Control</h2>
+      </div>
+      <div class="panel-content">
+        <!-- Simulation Control -->
+        <div class="control-group">
+          <label>Simulation Flow</label>
+          <div class="btn-row">
+            <button id="btn-pause" class="btn btn-warning">Pause</button>
+            <button id="btn-reset" class="btn btn-danger">Reset</button>
+          </div>
+        </div>
+
+        <!-- Utility Weight Slider (Speed vs Safety) -->
+        <div class="control-group">
+          <label>Utility Function Weights</label>
+          <div class="utility-formula">
+            <code>U(a) = w₁·Throughput - w₂·Safety - w₃·Energy</code>
+          </div>
+          <div class="slider-wrapper">
+            <div class="slider-labels">
+              <span>Optimize Speed (w₁)</span>
+              <span>Optimize Safety (w₂)</span>
+            </div>
+            <input type="range" id="utility-slider" min="0" max="100" value="40" class="slider">
+            <div class="slider-values">
+              <span id="weight-speed-val">w₁ = 0.55</span>
+              <span id="weight-safety-val">w₂ = 0.35</span>
+            </div>
+            <div class="slider-desc text-muted">
+              Adjusting slider changes maximum AMR speed, acceleration, and clearance safety margins in the simulation.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tool Selection -->
+        <div class="control-group">
+          <label>Grid Interaction Tool</label>
+          <div class="tool-selector">
+            <button id="tool-obstacle" class="btn btn-tool active" data-tool="obstacle">🚧 Add Obstacle</button>
+            <button id="tool-human" class="btn btn-tool" data-tool="human">🚶 Add Human Picker</button>
+            <button id="tool-clear" class="btn btn-secondary">🧹 Clear Placed</button>
+          </div>
+          <div class="slider-desc text-muted">
+            Click on empty warehouse grid cells to place obstacles/humans and observe real-time dynamic re-routing.
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="control-group">
+          <label>Fleet Operations</label>
+          <div class="btn-row">
+            <button id="btn-spawn-amr" class="btn btn-primary">+ Spawn Robot</button>
+            <button id="btn-spawn-pkg" class="btn btn-secondary">+ Order Package</button>
+          </div>
+        </div>
+
+        <!-- Active Robots List -->
+        <div class="control-group">
+          <label>Active Fleet Status</label>
+          <div class="amr-list" id="amr-cards-container">
+            <!-- Dynamically populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER PANEL: Warehouse Simulation View -->
+    <section class="panel panel-center">
+      <div class="panel-header header-center">
+        <h2>Warehouse Floor (Live Grid Telemetry)</h2>
+        <div class="map-legend">
+          <span class="legend-item"><span class="legend-color charging"></span> Charger</span>
+          <span class="legend-item"><span class="legend-color shelf"></span> Shelf</span>
+          <span class="legend-item"><span class="legend-color red-bin"></span> Red Bin</span>
+          <span class="legend-item"><span class="legend-color green-bin"></span> Green Bin</span>
+          <span class="legend-item"><span class="legend-color blue-bin"></span> Blue Bin</span>
+        </div>
+      </div>
+      <div class="simulation-canvas-container">
+        <canvas id="sim-canvas"></canvas>
+      </div>
+      <div class="canvas-hint">
+        💡 <strong>Instruction:</strong> Double click on a robot to select it and view its diagnostic telemetry in the right panel.
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: PEAS Diagnostics & Live Feed -->
+    <section class="panel panel-right">
+      <div class="panel-header">
+        <h2 id="active-amr-name">AMR-01 Diagnostics</h2>
+      </div>
+      <div class="panel-content scrollable">
+        
+        <!-- Selection Info -->
+        <div class="diagnostic-card" id="selection-card">
+          <div class="diag-title">Robot State</div>
+          <div class="diag-grid">
+            <div class="diag-item">
+              <span class="diag-label">Status</span>
+              <span class="diag-value text-green" id="diag-status">RETURNING_TO_CHARGER</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-label">Position</span>
+              <span class="diag-value" id="diag-position">X: 04, Y: 08</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-label">Destination</span>
+              <span class="diag-value" id="diag-dest">X: 00, Y: 00</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-label">Task Queue</span>
+              <span class="diag-value" id="diag-task">CHARGE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Measures -->
+        <div class="diagnostic-card">
+          <div class="diag-title">Performance Measures</div>
+          <div class="diag-bars">
+            <div class="bar-item">
+              <div class="bar-labels">
+                <span>Speed (m/s)</span>
+                <span id="perf-speed-val">1.2 m/s</span>
+              </div>
+              <div class="bar-container">
+                <div class="bar-fill speed" id="perf-speed-bar" style="width: 60%;"></div>
+              </div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-labels">
+                <span>Power Draw (Watts)</span>
+                <span id="perf-power-val">75W</span>
+              </div>
+              <div class="bar-container">
+                <div class="bar-fill power" id="perf-power-bar" style="width: 45%;"></div>
+              </div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-labels">
+                <span>Safety Margin</span>
+                <span id="perf-safety-val">1.2m (High)</span>
+              </div>
+              <div class="bar-container">
+                <div class="bar-fill safety" id="perf-safety-bar" style="width: 80%;"></div>
+              </div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-labels">
+                <span>Battery Level (%)</span>
+                <span id="perf-battery-val">87%</span>
+              </div>
+              <div class="bar-container">
+                <div class="bar-fill battery" id="perf-battery-bar" style="width: 87%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sensors -->
+        <div class="diagnostic-card">
+          <div class="diag-title">Sensors</div>
+          <div class="diag-sensor-grid">
+            <div class="sensor-card">
+              <span class="sensor-title">Camera Feed</span>
+              <div class="sensor-visual camera-feed" id="sensor-camera">
+                <span class="camera-lens"></span>
+                <span id="camera-text">SCANNING...</span>
+              </div>
+            </div>
+            <div class="sensor-card">
+              <span class="sensor-title">LiDAR Scan</span>
+              <div class="sensor-visual lidar-feed">
+                <canvas id="lidar-canvas" width="120" height="120"></canvas>
+              </div>
+            </div>
+            <div class="sensor-card-text">
+              <span class="sensor-title">RFID Tile Reader</span>
+              <span class="sensor-value-small" id="sensor-rfid">TILE_ID_0408</span>
+            </div>
+            <div class="sensor-card-text">
+              <span class="sensor-title">IMU (Odometry)</span>
+              <span class="sensor-value-small" id="sensor-imu">ROLL: 0.0° PITCH: 0.2°</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actuators -->
+        <div class="diagnostic-card">
+          <div class="diag-title">Actuators</div>
+          <div class="actuator-list">
+            <div class="actuator-item">
+              <span class="act-name">Wheel Motor (Left)</span>
+              <span class="act-status active" id="act-wheel-l">450 RPM</span>
+            </div>
+            <div class="actuator-item">
+              <span class="act-name">Wheel Motor (Right)</span>
+              <span class="act-status active" id="act-wheel-r">450 RPM</span>
+            </div>
+            <div class="actuator-item">
+              <span class="act-name">Central Pod Lift</span>
+              <span class="act-status idle" id="act-lift">RETRACTED (0%)</span>
+            </div>
+            <div class="actuator-item">
+              <span class="act-name">Sorter Conveyor / Tray</span>
+              <span class="act-status idle" id="act-conveyor">FLAT (0.0°)</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Panel: Simulation Analytics & Logs -->
+  <footer class="analytics-bar">
+    <div class="analytics-section logs-section">
+      <h3>System Events Log</h3>
+      <div class="log-container" id="system-logs">
+        <!-- Dynamically populated logs -->
+      </div>
+    </div>
+    
+    <div class="analytics-section graph-section">
+      <h3>Sorted Packages Count</h3>
+      <div class="stats-counter-row">
+        <div class="counter-card red">
+          <span class="count-num" id="pkg-red-count">0</span>
+          <span class="count-lbl">Red Packages</span>
+        </div>
+        <div class="counter-card green">
+          <span class="count-num" id="pkg-green-count">0</span>
+          <span class="count-lbl">Green Packages</span>
+        </div>
+        <div class="counter-card blue">
+          <span class="count-num" id="pkg-blue-count">0</span>
+          <span class="count-lbl">Blue Packages</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="analytics-section performance-graph-section">
+      <h3>Safety & Utility Analysis</h3>
+      <div class="utility-analytics-box">
+        <div class="u-metric">
+          <span class="u-metric-lbl">Cumulative Energy Saved</span>
+          <span class="u-metric-val text-green" id="stat-energy-saved">0.0 Wh</span>
+        </div>
+        <div class="u-metric">
+          <span class="u-metric-lbl">Avoided Collisions</span>
+          <span class="u-metric-val text-blue" id="stat-collisions-avoided">0</span>
+        </div>
+        <div class="u-metric">
+          <span class="u-metric-lbl">Safety Incidents</span>
+          <span class="u-metric-val text-red" id="stat-collisions">0</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

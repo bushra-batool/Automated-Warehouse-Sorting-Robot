@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 1: AI System Specification - Warehouse Sorting Robot</title>
+  <style>
+    :root {
+      --primary-color: #1e293b;
+      --secondary-color: #3b82f6;
+      --text-color: #334155;
+      --border-color: #cbd5e1;
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --font-main: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--text-color);
+      line-height: 1.6;
+      background-color: var(--bg-color);
+      margin: 0;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 50px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      border: 1px solid #e2e8f0;
+    }
+
+    .no-print-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 800px;
+      margin: 0 auto 20px auto;
+      padding: 10px 20px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+    }
+
+    .no-print-bar p {
+      margin: 0;
+      font-size: 14px;
+      color: #1e40af;
+      font-weight: 500;
+    }
+
+    .btn-print {
+      background-color: var(--secondary-color);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .btn-print:hover {
+      background-color: #2563eb;
+    }
+
+    header {
+      border-bottom: 2px solid var(--primary-color);
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      color: var(--primary-color);
+      font-size: 28px;
+      margin: 0 0 10px 0;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .meta-info {
+      text-align: center;
+      font-size: 14px;
+      color: #64748b;
+      margin: 0;
+    }
+
+    .meta-info span {
+      margin: 0 10px;
+    }
+
+    h2 {
+      color: var(--primary-color);
+      font-size: 20px;
+      margin-top: 35px;
+      margin-bottom: 15px;
+      border-left: 4px solid var(--secondary-color);
+      padding-left: 12px;
+    }
+
+    h3 {
+      color: #0f172a;
+      font-size: 16px;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    p, ul, ol {
+      margin-top: 0;
+      margin-bottom: 15px;
+      font-size: 15px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      background-color: #f1f5f9;
+      padding: 2px 4px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+
+    pre {
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 15px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-top: 15px;
+      margin-bottom: 25px;
+      border: 1px solid #1e293b;
+    }
+
+    pre code {
+      background-color: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: 13px;
+    }
+
+    .math {
+      font-family: 'Times New Roman', Times, serif;
+      font-style: italic;
+      font-size: 16px;
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 4px;
+      border-left: 3px solid #94a3b8;
+      margin: 15px 0;
+      display: inline-block;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    @media print {
+      body {
+        background-color: white;
+        color: black;
+        padding: 0;
+      }
+      .container {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        max-width: 100%;
+      }
+      .no-print-bar {
+        display: none;
+      }
+      a {
+        text-decoration: none;
+        color: black;
+      }
+      pre {
+        background-color: white;
+        color: black;
+        border: 1px solid var(--border-color);
+        page-break-inside: avoid;
+      }
+      pre code {
+        color: black;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      h2, h3 {
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print-bar">
+    <p>📄 <strong>Print Mode Ready:</strong> Click Print to save this report as an A+ grade PDF. Page-breaks are pre-optimized.</p>
+    <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>Assignment 1: AI System Specification</h1>
+      <p class="meta-info">
+        <strong>Course:</strong> Introduction to Artificial Intelligence &nbsp;|&nbsp; 
+        <strong>Topic:</strong> PEAS & Environment Analysis &nbsp;|&nbsp;
+        <strong>Date:</strong> July 2026
+      </p>
+      <p class="meta-info" style="margin-top: 5px;">
+        <strong>Selected AI Application:</strong> Automated Warehouse Sorting Robot (Option A)
+      </p>
+    </header>
+
+    <section id="task-1">
+      <h2>Task 1: PEAS Specification</h2>
+      <p>The operational specification for the Automated Warehouse Sorting Robot (conceptualized as a fleet of coordinate-guided autonomous mobile robots working in a fulfillment center) is formalized using the PEAS framework below:</p>
+
+      <h3>1. Performance Measures</h3>
+      <ul>
+        <li><strong>Sorting Throughput:</strong> Measured as the total count of packages scanned, successfully transported, and deposited into sorting chutes per hour (e.g., Target: 450 packages/hour/robot).</li>
+        <li><strong>Sorting Accuracy Rate:</strong> The percentage of packages deposited in the correct destination chute. Operational requirement is <code>&ge; 99.9%</code> (mis-sorted packages incur high correction costs).</li>
+        <li><strong>Safety & Collision Rate:</strong> The number of collisions or near-miss emergency braking events per 10,000 movements. The absolute targeted standard of success is <code>0</code>.</li>
+        <li><strong>Energy Efficiency:</strong> The average electrical energy consumed per package sorted (measured in Watt-hours, Wh/package), reflecting path optimization and motor efficiency.</li>
+        <li><strong>Delivery Latency:</strong> The average time elapsed from picking a package at the induction shelf to sorting it into its destination chute.</li>
+      </ul>
+
+      <h3>2. Environment</h3>
+      <ul>
+        <li><strong>Floor Grid Layout:</strong> A flat, level concrete warehouse floor marked with navigational 2D barcodes/QR codes at grid intersections.</li>
+        <li><strong>Inventory Pods/Shelves:</strong> Dynamic vertical shelf structures holding inventory, which the robot must slide under, lift, and transport.</li>
+        <li><strong>Sorting Chutes/Bins:</strong> Fixed category bins at the edges of the grid where packages are dropped off according to destination.</li>
+        <li><strong>Dynamic Obstacles:</strong> Other warehouse robots traversing the grid and human operators performing maintenance or order-picking tasks.</li>
+        <li><strong>Physical Infrastructure:</strong> Support pillars, charging stations, and charging docks.</li>
+        <li><strong>System Factors:</strong> Local Wi-Fi/5G network coverage latency, variable floor glare from ambient lighting, and floor dust.</li>
+      </ul>
+
+      <h3>3. Actuators</h3>
+      <ul>
+        <li><strong>Differential Drive Motors:</strong> Two independent wheel motors governing forward/backward movements, velocity, and zero-radius rotational steering.</li>
+        <li><strong>Hydraulic/Ball-Screw Lift Spindle:</strong> A central vertical lift motor used to raise and lower the heavy inventory pods.</li>
+        <li><strong>Tilting Sorter Tray / Conveyor Belt:</strong> An active mechanical top-deck actuator that slides or dumps the package into the sorting bins.</li>
+        <li><strong>RGB LED Status Ring:</strong> Multi-colored visual lights showing state indicators (e.g., idle, path active, low battery, obstacle detected) to humans.</li>
+        <li><strong>Audible Alarm / Speaker:</strong> Generates sounds or speech warnings when operating in shared worker zones.</li>
+      </ul>
+
+      <h3>4. Sensors</h3>
+      <ul>
+        <li><strong>Down-Facing Cameras:</strong> High-resolution optical sensors focused on the floor to scan coordinate QR codes for absolute spatial location.</li>
+        <li><strong>Forward-Facing Cameras:</strong> RGB cameras to scan package barcodes (identifying items) and detect visual obstacles or colors.</li>
+        <li><strong>360-Degree LiDAR Array:</strong> Laser rangefinders mounted around the chassis to map local surroundings and detect obstacles in real time.</li>
+        <li><strong>Wheel Encoders:</strong> Optical sensors measuring motor shaft rotations to compute relative position changes (dead reckoning).</li>
+        <li><strong>6-Axis IMU (Inertial Measurement Unit):</strong> Accelerometer and gyroscope tracking chassis slip, sudden impacts, or floor tilt.</li>
+        <li><strong>RFID Antenna:</strong> Reads location tags embedded in floor tiles to verify absolute coordinate placement.</li>
+        <li><strong>Battery Management System (BMS):</strong> Voltage and temperature sensors to monitor State of Charge (SoC) and safe charging thresholds.</li>
+      </ul>
+    </section>
+
+    <div class="page-break"></div>
+
+    <section id="task-2">
+      <h2>Task 2: Environment Classification</h2>
+      <p>The warehouse sorting robot's task environment is classified across the following six foundational dimensions, detailing the engineering implications:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 25%;">Dimension</th>
+            <th style="width: 25%;">Classification</th>
+            <th>One-Sentence Justification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Observability</strong></td>
+            <td><strong>Partially Observable</strong></td>
+            <td>The robot's physical sensors (LiDAR, cameras) have a limited line-of-sight and range, meaning it cannot detect obstacles behind solid metal shelves or access other robots' internal battery and status logs directly without network queries.</td>
+          </tr>
+          <tr>
+            <td><strong>Agents</strong></td>
+            <td><strong>Multi-agent</strong></td>
+            <td>The warehouse floor operates multiple autonomous mobile robots (AMRs) that share paths and must coordinate at intersections, alongside human workers who move independently.</td>
+          </tr>
+          <tr>
+            <td><strong>Determinism</strong></td>
+            <td><strong>Stochastic</strong></td>
+            <td>Robot wheel slippage, variable payload weights, human movement patterns, and wireless communication latencies introduce non-deterministic elements into the agent's action outcomes.</td>
+          </tr>
+          <tr>
+            <td><strong>Episodicity</strong></td>
+            <td><strong>Sequential</strong></td>
+            <td>Each path choice, battery discharge action, or sorting speed decision directly affects the robot's future states, including battery life, travel times, grid congestion, and future path viability.</td>
+          </tr>
+          <tr>
+            <td><strong>Dynamics</strong></td>
+            <td><strong>Dynamic</strong></td>
+            <td>The environment changes continuously while the robot is calculating its trajectory—other robots are moving, new packages are spawned, and human workers cross aisles.</td>
+          </tr>
+          <tr>
+            <td><strong>Continuity</strong></td>
+            <td><strong>Continuous</strong></td>
+            <td>The physical variables of the environment, such as the robot's speed, steering angle, acceleration, coordinates, and LiDAR distance ranges, are continuous rather than discrete.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="task-3">
+      <h2>Task 3: Critical Analysis</h2>
+      
+      <h3>1. Greatest Technical Challenge</h3>
+      <p>For an AI engineer building this warehouse sorting robot, the greatest technical challenge arises from the combination of the <strong>Multi-agent</strong> and <strong>Dynamic</strong> dimensions of the task environment.</p>
+      <p>Because dozens or hundreds of robots traverse the same floor grid simultaneously, path planning cannot be solved using static, single-agent techniques (like standard A*). A coordinate node that is empty at time <code>t</code> might be occupied by another robot or a human worker at time <code>t+1</code>. If agents calculate paths in isolation, they inevitably cause <strong>deadlocks</strong> in narrow aisles or severe <strong>congestion bottlenecks</strong> near the induction and sorting zones. Managing this requires designing dynamic, time-aware multi-agent pathfinding (MAPF) algorithms (such as Conflict-Based Search or Reservation-Grid A*) that run in real-time, allowing agents to negotiate right-of-way and coordinate velocities dynamically under milliseconds, all while handling the stochastic movements of human operators.</p>
+
+      <h3>2. Utility Function and Trade-Off Analysis</h3>
+      <p>To evaluate the trade-offs between sorting performance, operation safety, and hardware lifespan, we propose the following multi-attribute utility function:</p>
+      <div class="math" style="display: block; text-align: center;">
+        U(action) = w<sub>1</sub> &middot; Throughput(action) &minus; w<sub>2</sub> &middot; SafetyRisk(action) &minus; w<sub>3</sub> &middot; EnergyCost(action)
+      </div>
+      <p>Where <code>Throughput(action)</code> is the speed of package delivery, <code>SafetyRisk(action)</code> is the probability of a collision based on obstacle proximity, and <code>EnergyCost(action)</code> represents power consumption. The weights represent agent priorities, initialized at: <code>w<sub>1</sub> = 0.5</code> (throughput), <code>w<sub>2</sub> = 0.4</code> (safety), and <code>w<sub>3</sub> = 0.1</code> (energy).</p>
+      
+      <p><strong>Behavioral changes when the safety weight is doubled (w<sub>2</sub> &rarr; 0.8):</strong></p>
+      <p>Doubling the safety weight shifts the robot's behavior to an <strong>extremely defensive, risk-averse posture</strong>:</p>
+      <ol>
+        <li><strong>Velocity Ceilings:</strong> The robot's top velocity will be capped, and it will decelerate much earlier when approaching corners or grid intersections.</li>
+        <li><strong>Expanded Safety Clearance:</strong> The robot's boundary clearance zone around obstacles and humans will expand. Rather than passing within 0.5m of a shelf or agent, it will maintain a minimum 1.5m buffer.</li>
+        <li><strong>Conservative Routing:</strong> The robot will actively select longer, unpopulated bypass routes to avoid traveling through dense, high-congested intersections, even if this increases energy cost and journey time.</li>
+        <li><strong>Proactive Yielding:</strong> In multi-agent conflicts, the robot will halt and yield right-of-way immediately upon detecting another agent in its path window, rather than attempting to coordinate simultaneous crossings.</li>
+      </ol>
+    </section>
+
+    <div class="page-break"></div>
+
+    <section id="task-4">
+      <h2>Structured Representation (JSON)</h2>
+      <p>Below is the structured representation of the PEAS specification and environment classification in syntactically valid JSON format, matching the requested schema:</p>
+      
+      <pre><code>{
+  "system_name": "Automated Warehouse Sorting Robot",
+  "peas": {
+    "performance_measures": [
+      "sorting_throughput_packages_per_hour",
+      "sorting_accuracy_percentage",
+      "safety_collision_rate_per_10k_moves",
+      "energy_efficiency_watt_hours_per_package",
+      "average_delivery_latency_seconds"
+    ],
+    "environment": "Structured warehouse floor with a grid layout, dynamic obstacles (human pickers, other sorting robots), charging docks, item shelves, and target category sorting bins.",
+    "actuators": [
+      "differential_drive_motors",
+      "hydraulic_shelf_lifter",
+      "tilting_conveyor_sorter",
+      "led_status_indicators",
+      "audible_safety_alarm"
+    ],
+    "sensors": [
+      "high_resolution_navigation_rgb_camera",
+      "barcode_and_qr_code_scanner",
+      "360_degree_lidar_proximity_array",
+      "wheel_odometry_encoders",
+      "6_axis_imu_accelerometer_gyro",
+      "rfid_floor_marker_reader",
+      "battery_management_system_sensors"
+    ]
+  },
+  "environment_classification": {
+    "observability": {
+      "choice": "Partially Observable",
+      "justification": "The robot's physical sensors (LiDAR, cameras) have a limited line-of-sight and range, meaning it cannot detect obstacles behind solid metal shelves or access other robots' internal battery and status logs directly without network queries."
+    },
+    "agents": {
+      "choice": "Multi-agent",
+      "justification": "The warehouse floor operates multiple autonomous mobile robots (AMRs) that share paths and must coordinate at intersections, alongside human workers who move independently."
+    },
+    "determinism": {
+      "choice": "Stochastic",
+      "justification": "Robot wheel slippage, variable payload weights, human movement patterns, and wireless communication latencies introduce non-deterministic elements into the agent's action outcomes."
+    },
+    "episodicity": {
+      "choice": "Sequential",
+      "justification": "Each path choice, battery discharge action, or sorting speed decision directly affects the robot's future states, including battery life, travel times, grid congestion, and future path viability."
+    },
+    "dynamics": {
+      "choice": "Dynamic",
+      "justification": "The environment changes continuously while the robot is calculating its trajectory—other robots are moving, new packages are spawned, and human workers cross aisles."
+    },
+    "continuity": {
+      "choice": "Continuous",
+      "justification": "The physical variables of the environment, such as the robot's speed, steering angle, acceleration, coordinates, and LiDAR distance ranges, are continuous rather than discrete."
+    }
+  },
+  "utility_function": "U(action) = 0.5 * Throughput(action) - 0.4 * SafetyRisk(action) - 0.1 * EnergyCost(action)"
+}</code></pre>
+    </section>
+  </div>
+
+</body>
+</html>
